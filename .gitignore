@@ -1,0 +1,10 @@
+#python虚拟环境
+.venv/
+
+#python 缓存文件
+__pycache__/
+*.pyc
+*.log
+
+# Downloaded YOLO weights
+/yolo11n.pt
