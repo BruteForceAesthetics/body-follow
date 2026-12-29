@@ -12,3 +12,12 @@ yolo11n.pt
 # Local editor settings
 .vscode/
 .clangd
+
+# Local credentials and test environments
+.env
+.env.*
+!.env.example
+secrets.h
+wifi_credentials.h
+fan_token.txt
+.fan-lan-env/
