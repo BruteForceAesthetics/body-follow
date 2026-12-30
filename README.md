@@ -6,7 +6,7 @@
 
 - [人体检测](prototype/learnpy.py) 在电脑上用 YOLO11n 检测人体并计算水平偏移量。
 - [风扇控制测试](prototype/fan_lan_test.py) 在 Windows 上通过 miIO 读取和切换左右摇头，已在断开外网的情况下实测通过。
-- [ESP32-S3 固件](firmware/) 已完成 Wi-Fi 驱动初始化，下一步注册事件回调并连接路由器。
+- [ESP32-S3 固件](firmware/) 已在开发板上验证 Wi-Fi 连接和 DHCP 地址获取。下一步通过 UDP 与风扇握手。
 
 人体检测和风扇控制目前各自独立运行。开发板还没有实现自动跟随。
 
@@ -29,13 +29,15 @@ python ./prototype/fan_lan_test.py
 
 ## ESP32-S3 固件
 
-[main.c](firmware/main/main.c) 依次初始化 NVS、TCP/IP 协议栈、默认事件循环、STA 网络接口和 Wi-Fi 驱动。已在开发板上看到 `WIFI initialized`。Wi-Fi 和 IP 事件回调已定义，尚未注册。当前程序不会连接路由器，也不会获取 IP 地址。
+[main.c](firmware/main/main.c) 初始化网络协议栈和 Wi-Fi 驱动，注册 Wi-Fi 和 IP 事件回调，然后以 STA 模式连接路由器。串口会打印连接状态和开发板通过 DHCP 获取的 IPv4 地址。当前固件仅记录断线事件，尚未实现自动重连或风扇控制。
+
+首次编译前，将 [wifi_credentials.example.h](firmware/main/wifi_credentials.example.h) 复制为同目录下的 `wifi_credentials.h`，填写 2.4 GHz Wi-Fi 名称和密码。该本地文件已由 Git 忽略。请保留示例文件中的占位符，不要上传含有凭据的固件。
+
+在 `firmware` 目录打开 ESP-IDF v6.1.1 终端，首次配置时运行 `idf.py set-target esp32s3`，然后运行 `idf.py flash monitor`。看到 `WIFI connected` 后，等待 `ip:` 和开发板地址。后续与风扇通信需要两台设备在局域网内互通。
 
 ### 之前的红外接收实验
 
 [红外实验代码](https://github.com/BruteForceAesthetics/body-follow/blob/ebc89abd15aa5bf1b015d68a67961b2d5c3b4ea8/firmware/main/main.c) 使用 GPIO1 接收红外模块的 OUT 信号。RMT 接收完成后，回调通过 FreeRTOS 队列通知主任务。程序打印一次收到的符号数后返回，复位可再次接收。空调遥控器已验证接收链路，实验未解码按键。
-
-使用 ESP-IDF v6.1.1 开发时，打开 `firmware` 目录，在 ESP-IDF 终端首次执行 `idf.py set-target esp32s3`，然后执行 `idf.py build` 编译。
 
 ## 人体检测演示
 
@@ -61,7 +63,7 @@ python -m venv .venv
 
 ## 开发记录
 
-**2026-12-30**　验证 ESP32-S3 Wi-Fi 驱动初始化，编写 STA 启动、连接、断开及 IP 获取和丢失的事件处理函数。
+**2026-12-30**　注册 Wi-Fi 和 IP 事件回调，在 ESP32-S3 上实测连接路由器成功，串口打印了 DHCP 分配的 IPv4 地址。
 
 **2026-12-29**　用空调遥控器验证了 RMT 接收。确认风扇遥控器使用蓝牙后，改用 Wi-Fi，在断开外网的情况下通过电脑读取、切换并恢复了左右摇头状态。
 

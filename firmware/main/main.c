@@ -3,6 +3,7 @@
 #include "esp_netif.h"
 #include "esp_event.h"
 #include "esp_wifi.h"
+#include "wifi_credentials.h"
 
 static void event_handler(
     void *arg,
@@ -70,4 +71,53 @@ void app_main(void)
         return;
     }
     printf("WIFI initialized\n");
+
+    esp_event_handler_instance_t wifi_instance;
+    ret = esp_event_handler_instance_register(
+        WIFI_EVENT,
+        ESP_EVENT_ANY_ID,
+        event_handler,
+        NULL,
+        &wifi_instance
+    );
+    if (ret != ESP_OK)
+    {
+        printf("%s\n", esp_err_to_name(ret));
+        return;
+    }
+    esp_event_handler_instance_t ip_instance;
+    ret = esp_event_handler_instance_register(
+        IP_EVENT,
+        ESP_EVENT_ANY_ID,
+        event_handler,
+        NULL,
+        &ip_instance
+    );
+    if (ret != ESP_OK)
+    {
+        printf("%s\n", esp_err_to_name(ret));
+        return;
+    }
+
+    ret = esp_wifi_set_mode(WIFI_MODE_STA);
+    if (ret != ESP_OK)
+    {
+        printf("%s\n", esp_err_to_name(ret));
+        return;
+    }
+
+    wifi_config_t wifi_config = {
+        .sta = {
+            .ssid = WIFI_SSID,
+            .password = WIFI_PASSWORD,
+        }
+    };
+    ret = esp_wifi_set_config(WIFI_IF_STA, &wifi_config);
+    if (ret != ESP_OK)
+    {
+        printf("%s\n", esp_err_to_name(ret));
+        return;
+    }
+    esp_wifi_start();
+    esp_wifi_connect();
 }
