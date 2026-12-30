@@ -6,7 +6,7 @@
 
 - [人体检测](prototype/learnpy.py) 在电脑上用 YOLO11n 检测人体并计算水平偏移量。
 - [风扇控制测试](prototype/fan_lan_test.py) 在 Windows 上通过 miIO 读取和切换左右摇头，已在断开外网的情况下实测通过。
-- [ESP32-S3 固件](firmware/) 当前保留 RMT 红外接收实验。下一步是让开发板连接 Wi-Fi，先验证读取风扇状态，再移植摇头控制。
+- [ESP32-S3 固件](firmware/) 已完成 Wi-Fi 驱动初始化，下一步注册事件回调并连接路由器。
 
 人体检测和风扇控制目前各自独立运行。开发板还没有实现自动跟随。
 
@@ -27,9 +27,13 @@ python ./prototype/fan_lan_test.py
 
 不要把 Token、Wi-Fi 密码或设备凭据截图提交到仓库。
 
-## ESP32-S3 红外接收实验
+## ESP32-S3 固件
 
-[main.c](firmware/main/main.c) 使用 GPIO1 接收红外模块的 OUT 信号。RMT 接收完成后，回调通过 FreeRTOS 队列通知主任务。程序打印一次收到的符号数后返回，复位可再次接收。空调遥控器已验证接收链路，实验未解码按键。
+[main.c](firmware/main/main.c) 依次初始化 NVS、TCP/IP 协议栈、默认事件循环、STA 网络接口和 Wi-Fi 驱动。已在开发板上看到 `WIFI initialized`。Wi-Fi 和 IP 事件回调已定义，尚未注册。当前程序不会连接路由器，也不会获取 IP 地址。
+
+### 之前的红外接收实验
+
+[红外实验代码](https://github.com/BruteForceAesthetics/body-follow/blob/ebc89abd15aa5bf1b015d68a67961b2d5c3b4ea8/firmware/main/main.c) 使用 GPIO1 接收红外模块的 OUT 信号。RMT 接收完成后，回调通过 FreeRTOS 队列通知主任务。程序打印一次收到的符号数后返回，复位可再次接收。空调遥控器已验证接收链路，实验未解码按键。
 
 使用 ESP-IDF v6.1.1 开发时，打开 `firmware` 目录，在 ESP-IDF 终端首次执行 `idf.py set-target esp32s3`，然后执行 `idf.py build` 编译。
 
@@ -56,6 +60,8 @@ python -m venv .venv
 需要可用的默认摄像头。程序在本机处理画面，不保存视频。点击预览窗口，按小写 `q` 退出。
 
 ## 开发记录
+
+**2026-12-30**　验证 ESP32-S3 Wi-Fi 驱动初始化，编写 STA 启动、连接、断开及 IP 获取和丢失的事件处理函数。
 
 **2026-12-29**　用空调遥控器验证了 RMT 接收。确认风扇遥控器使用蓝牙后，改用 Wi-Fi，在断开外网的情况下通过电脑读取、切换并恢复了左右摇头状态。
 
