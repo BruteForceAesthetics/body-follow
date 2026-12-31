@@ -29,7 +29,9 @@ python ./prototype/fan_lan_test.py
 
 ## ESP32-S3 固件
 
-[main.c](firmware/main/main.c) 初始化网络协议栈和 Wi-Fi 驱动，注册 Wi-Fi 和 IP 事件回调，然后以 STA 模式连接路由器。串口会打印连接状态和开发板通过 DHCP 获取的 IPv4 地址。当前固件仅记录断线事件，尚未实现自动重连或风扇控制。
+[main.c](firmware/main/main.c) 调用 [Wi-Fi 模块](firmware/main/wifi_manager.c) 初始化 STA 并等待获取 IPv4 地址。模块用 FreeRTOS 事件组的 BIT0 记录联网状态。获取 IP 后置位，断开 Wi-Fi 或丢失 IP 时清零。
+
+主任务最多等待 100 秒。等待成功后，串口打印 `Ready for UDP`。超时后主任务返回。当前固件还未实现自动重连和 UDP 握手。
 
 首次编译前，将 [wifi_credentials.example.h](firmware/main/wifi_credentials.example.h) 复制为同目录下的 `wifi_credentials.h`，填写 2.4 GHz Wi-Fi 名称和密码。该本地文件已由 Git 忽略。请保留示例文件中的占位符，不要上传含有凭据的固件。
 
@@ -62,6 +64,8 @@ python -m venv .venv
 需要可用的默认摄像头。程序在本机处理画面，不保存视频。点击预览窗口，按小写 `q` 退出。
 
 ## 开发记录
+
+**2026-12-31**　将 Wi-Fi 初始化和事件回调移入独立模块，用 FreeRTOS 事件组阻塞等待 IP 地址。已在 ESP32-S3 上完成烧录和联网验证。
 
 **2026-12-30**　注册 Wi-Fi 和 IP 事件回调，在 ESP32-S3 上实测连接路由器成功，串口打印了 DHCP 分配的 IPv4 地址。
 
